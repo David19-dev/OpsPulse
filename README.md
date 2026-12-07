@@ -277,28 +277,6 @@ curl -i http://localhost:8080/api/v1/users
 
 Authentication requirements may change as Spring Security configuration is completed.
 
-## Engineering decisions
-
-### Why a modular monolith?
-
-For an MVP, one deployable backend reduces the operational complexity of independently deployed microservices. Organizing the code into business modules still provides separation of responsibilities. Modules could be extracted later if scaling, deployment, or team boundaries justify that complexity.
-
-### Why MySQL?
-
-The operational domain contains related entities and benefits from relational data modeling, constraints, and transactions.
-
-### Why Flyway?
-
-Flyway records schema changes as version-controlled migrations, making database setup and evolution more repeatable.
-
-### Why Docker Compose?
-
-It provides a consistent local environment for supporting services without requiring each service to be installed directly on the host.
-
-### Why a separate ML service?
-
-A separate Python service would allow machine-learning capabilities to evolve independently from the Java backend. This is a planned architectural direction, not a completed integration.
-
 ## Current limitations
 
 OpsPulse is an MVP under active development, not a production-ready platform.
