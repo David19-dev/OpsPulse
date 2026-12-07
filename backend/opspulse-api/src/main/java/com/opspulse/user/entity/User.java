@@ -43,7 +43,17 @@ public class User {
     )
     private Set<Role> roles = new HashSet<>();
 
-    protected User() {
+    public User(String firstName, String lastName, String email, String passwordHash) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.status = "ACTIVE";
+    }
+    
+    // add role to user
+    public void addRole(Role role) {
+        this.roles.add(role);
     }
 
     public Long getId() {

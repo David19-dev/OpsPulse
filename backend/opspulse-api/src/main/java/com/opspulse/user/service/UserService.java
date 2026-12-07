@@ -6,6 +6,8 @@ import com.opspulse.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspulse.user.dto.UserResponse;
+import com.opspulse.user.dto.RegisterRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,10 +16,14 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class UserService {
 
-    private final UserRepository userRepository;
+    private final UserRepository userRepository; // Inject UserRepository
+    private final PasswordEncoder passwordEncoder; // Inject PasswordEncoder
+    private final RoleService roleService; // Inject RoleService
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, RoleService roleService) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.roleService = roleService;
     }
 
     public List<User> getAllUsers() {
@@ -47,5 +53,43 @@ public class UserService {
                         user.getCreatedAt()
                 ))
                 .toList();
+    }
+
+    @Transactional 
+    public UserResponse registerUser(RegisterRequest request) {
+        
+        // Normalize email to lowercase and trim whitespace
+        String email = request.email().trim().toLowerCase();
+
+        // Check if email already exists
+        if(emailExists(email)) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
+        // Hash the password
+        String passwordHash = passwordEncoder.encode(request.password());
+
+        // Create a new User entity
+        User newUserRegistration = new User(
+            request.firstName(),
+            request.lastName(),
+            email,
+            passwordHash
+        );
+
+        // Assign default role to the new user
+        newUserRegistration.addRole(roleService.getRoleByName("INVENTORY_CLERK").orElseThrow(() -> new IllegalStateException("Default role not found")));
+
+        // Save the new user
+        User savedUser = userRepository.save(newUserRegistration);
+
+        return new UserResponse(
+            savedUser.getId(),
+            savedUser.getFirstName(),
+            savedUser.getLastName(),
+            savedUser.getEmail(),
+            savedUser.getStatus(),
+            savedUser.getCreatedAt()
+        );
     }
 }
